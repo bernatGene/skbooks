@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>skbooks scanner</title>
+    <style>
+      #preview {
+        position: relative;
+      }
+      video {
+        display: block;
+        width: 100%;
+      }
+      #flash {
+        position: absolute;
+        inset: 0;
+        background: lime;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="preview">
+      <video muted playsinline></video>
+      <div id="flash"></div>
+    </div>
+    <p id="status"></p>
+    <ul id="codes"></ul>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

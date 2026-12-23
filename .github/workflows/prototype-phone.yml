@@ -1,0 +1,42 @@
+name: Deploy prototype phone page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - prototype/phone/**
+      - prototype/app/src/lib/scanner.ts
+      - .github/workflows/prototype-phone.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: prototype/phone
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: prototype/phone/dist
+      - id: deployment
+        uses: actions/deploy-pages@v5
