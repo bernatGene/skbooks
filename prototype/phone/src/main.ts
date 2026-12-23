@@ -54,17 +54,23 @@ function pair(newLink: string) {
     log(reason);
     unpair(`${reason}. Scan the QR code shown in the desktop app`);
   };
-  const timer = setTimeout(() => fail("No connection after 15 s"), 15000);
+  const timer = setTimeout(() => fail("No connection after 60 s"), 60000);
 
   const action = current.makeAction<string, boolean>("scan", { kind: "request" });
   current.onPeerJoin(({ peerId }) => {
     clearTimeout(timer);
     log("paired");
     status.textContent = "Connected";
-    send = (code) => action.request(code, { target: peerId, timeoutMs: 5000 });
+    send = (code) => action.request(code, { target: peerId, timeoutMs: 15000 });
   });
   current.onPeerLeave(() => fail("Disconnected"));
-  current.onError((e) => room === current && !send && fail(`${e.code}: ${e.message}`));
+  current.onError((e) => {
+    if (room !== current || send) return;
+    // Trystero retries failed peers by itself, but not failed relays
+    if (e.code === "relay-failed") return fail(`${e.code}: ${e.message}`);
+    log(`${e.code}: ${e.message}`);
+    status.textContent = "Connecting, retrying";
+  });
 }
 
 async function onRead(text: string) {

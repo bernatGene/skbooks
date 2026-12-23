@@ -57,8 +57,8 @@
     current.onError((e) => {
       if (room !== current || phoneStatus === "connected") return;
       phoneError = `${e.code}: ${e.message}`;
-      // Relays fail when offline, so don't retry in a tight loop
-      setTimeout(() => restart(phoneError), e.code === "relay-failed" ? 5000 : 0);
+      // Trystero retries failed peers by itself, but not failed relays
+      if (e.code === "relay-failed") setTimeout(() => restart(phoneError), 5000);
     });
     current.makeAction<string, boolean>("scan", { kind: "request" }).onRequest(async (code) => {
       await invoke("add_scan", { code, source: "phone" });
@@ -93,9 +93,8 @@
 
 {#if qr}
   <div class="qr">{@html qr}</div>
-{:else}
-  <button onclick={() => pair()}>New QR</button>
 {/if}
+<button onclick={() => pair()}>New QR</button>
 <p>Phone: {phoneStatus} {phoneError}</p>
 <p>{error}</p>
 
