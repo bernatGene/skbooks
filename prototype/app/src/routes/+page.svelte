@@ -9,6 +9,7 @@
   let error = $state("");
   let cameraError = $state("");
   let video: HTMLVideoElement;
+  let flash: HTMLDivElement;
   let videoWidth = $state(0);
   let videoHeight = $state(0);
 
@@ -24,16 +25,19 @@
 
   onMount(() => {
     run();
-    scan(video, "user", (code) => run("add_scan", { code, source: "webcam" })).catch(
-      (e) => (cameraError = String(e)),
-    );
+    scan(video, "user", async (code) => {
+      await run("add_scan", { code, source: "webcam" });
+      if (!error) flash.animate({ opacity: [0.8, 0] }, 500);
+    }).catch((e) => (cameraError = String(e)));
   });
 </script>
 
 <div class="preview">
   <!-- svelte-ignore a11y_media_has_caption -->
-  <video bind:this={video} bind:videoWidth bind:videoHeight muted playsinline></video>
+  <video bind:this={video} bind:videoWidth bind:videoHeight muted playsinline
+  ></video>
   <div class="guide"></div>
+  <div class="flash" bind:this={flash}></div>
 </div>
 
 <p>Camera: {videoWidth}x{videoHeight}</p>
@@ -44,7 +48,8 @@
   {#each scans as scan (scan.id)}
     <li>
       {scan.id} | {scan.code} | {scan.source} | {scan.scanned_at}
-      <button onclick={() => run("delete_scan", { id: scan.id })}>Delete</button>
+      <button onclick={() => run("delete_scan", { id: scan.id })}>Delete</button
+      >
     </li>
   {/each}
 </ul>
@@ -68,5 +73,11 @@
     width: 25%;
     aspect-ratio: 1.4;
     border: 2px solid lime;
+  }
+  .flash {
+    position: absolute;
+    inset: 0;
+    background: lime;
+    opacity: 0;
   }
 </style>
