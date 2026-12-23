@@ -11,7 +11,11 @@ const connected = new Promise<(code: string) => Promise<boolean>>((resolve) => {
   video.onplaying = () => {
     video.onplaying = null;
     status.textContent = "Waiting for desktop";
-    const room = joinRoom({ appId: "cat.bernatgene.skbooks.prototype", password: key }, roomId);
+    const room = joinRoom(
+      // Loading Trystero's saved identity can hang and stall the handshake; we don't need one
+      { appId: "cat.bernatgene.skbooks.prototype", password: key, identity: "none" },
+      roomId,
+    );
     const action = room.makeAction<string, boolean>("scan", { kind: "request" });
     room.onPeerJoin(({ peerId }) => {
       status.textContent = "Connected";

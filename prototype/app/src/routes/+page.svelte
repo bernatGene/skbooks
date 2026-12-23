@@ -39,8 +39,15 @@
       if (!error) flash.animate({ opacity: [0.8, 0] }, 500);
     }).catch((e) => (cameraError = String(e)));
 
-    const room = joinRoom({ appId: "cat.bernatgene.skbooks.prototype", password: key }, roomId);
-    room.onPeerJoin(() => (phoneStatus = "connected"));
+    const room = joinRoom(
+      // Loading Trystero's saved identity can hang and stall the handshake; we don't need one
+      { appId: "cat.bernatgene.skbooks.prototype", password: key, identity: "none" },
+      roomId,
+    );
+    room.onPeerJoin(() => {
+      phoneStatus = "connected";
+      phoneError = "";
+    });
     room.onPeerLeave(() => (phoneStatus = "disconnected"));
     room.onError((e) => (phoneError = `${e.code}: ${e.message}`));
     room.makeAction<string, boolean>("scan", { kind: "request" }).onRequest(async (code) => {
