@@ -19,13 +19,16 @@
     "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
-    "@sveltejs/adapter-static": "^3.0.10",
-    "@sveltejs/kit": "^2.65.1",
-    "@sveltejs/vite-plugin-svelte": "^7.1.2",
+    "@sveltejs/adapter-static": "^4.0.2",
+    "@sveltejs/kit": "^3.6.0",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tauri-apps/cli": "^2",
-    "svelte": "^5.56.3",
+    "svelte": "^5.63.0",
     "svelte-check": "^4.6.0",
     "typescript": "~6.0.3",
     "vite": "^8.0.16"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
   }
 }

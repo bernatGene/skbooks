@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { invoke } from "@tauri-apps/api/core";
-  import { scan } from "$lib/scanner";
+  import { scan } from "#lib/scanner.ts";
 
   type Scan = { id: number; code: string; source: string; scanned_at: string };
 
