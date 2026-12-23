@@ -9,6 +9,8 @@
   let error = $state("");
   let cameraError = $state("");
   let video: HTMLVideoElement;
+  let videoWidth = $state(0);
+  let videoHeight = $state(0);
 
   async function run(command?: string, args?: Record<string, unknown>) {
     try {
@@ -28,9 +30,13 @@
   });
 </script>
 
-<!-- svelte-ignore a11y_media_has_caption -->
-<video bind:this={video} width="320" muted playsinline style="transform: scaleX(-1)"></video>
+<div class="preview">
+  <!-- svelte-ignore a11y_media_has_caption -->
+  <video bind:this={video} bind:videoWidth bind:videoHeight muted playsinline></video>
+  <div class="guide"></div>
+</div>
 
+<p>Camera: {videoWidth}x{videoHeight}</p>
 <p>{cameraError}</p>
 <p>{error}</p>
 
@@ -42,3 +48,25 @@
     </li>
   {/each}
 </ul>
+
+<style>
+  .preview {
+    position: relative;
+    width: 640px;
+  }
+  video {
+    display: block;
+    width: 100%;
+    transform: scaleX(-1);
+  }
+  .guide {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+    width: 25%;
+    aspect-ratio: 1.4;
+    border: 2px solid lime;
+  }
+</style>

@@ -17,6 +17,7 @@ export async function scan(
 
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  let lastRead = "";
   let prev = "";
 
   while (true) {
@@ -27,10 +28,12 @@ export async function scan(
       formats: ["EAN13"],
     });
     const code = results.map((r) => r.text).find(isIsbn);
-    if (code && code !== prev) {
+    // Misreads can pass the check digit, so require two matching reads in a row
+    if (code && code === lastRead && code !== prev) {
       prev = code;
       onCode(code);
     }
+    lastRead = code ?? lastRead;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
 }
