@@ -1,38 +1,101 @@
-import { joinRoom } from "trystero";
-import { scan } from "../../app/src/lib/scanner.ts";
+import { getRelaySockets, joinRoom, type Room } from "trystero";
+import { phoneUrl, scan } from "../../app/src/lib/scanner.ts";
 
 const video = document.querySelector("video")!;
 const flash = document.querySelector("#flash")!;
 const status = document.querySelector("#status")!;
-const [roomId, key] = location.hash.slice(1).split(".");
+const logBox = document.querySelector("#log")!;
 
-const connected = new Promise<(code: string) => Promise<boolean>>((resolve) => {
-  // Join after the camera starts: Safari hides its LAN address from WebRTC until then
-  video.onplaying = () => {
-    video.onplaying = null;
-    status.textContent = "Waiting for desktop";
-    const room = joinRoom(
-      // Loading Trystero's saved identity can hang and stall the handshake; we don't need one
-      { appId: "cat.bernatgene.skbooks.prototype", password: key, identity: "none" },
-      roomId,
-    );
-    const action = room.makeAction<string, boolean>("scan", { kind: "request" });
-    room.onPeerJoin(({ peerId }) => {
-      status.textContent = "Connected";
-      resolve((code) => action.request(code, { target: peerId, timeoutMs: 5000 }));
-    });
-    room.onPeerLeave(() => (status.textContent = "Disconnected"));
-    room.onError((e) => (status.textContent = `${e.code}: ${e.message}`));
-  };
-});
+let room: Room | undefined;
+let link = "";
+let send: ((code: string) => Promise<boolean>) | undefined;
+let prev = "";
 
-const showError = (e: unknown) => (status.textContent = String(e));
+const log = (text: string) =>
+  (logBox.textContent += `${(performance.now() / 1000).toFixed(1)}s ${text}\n`);
 
-async function submit(code: string) {
-  const send = await connected;
-  await send(code);
-  flash.animate({ opacity: [0.8, 0] }, 500);
+class LoggedConnection extends RTCPeerConnection {
+  constructor(config?: RTCConfiguration) {
+    super(config);
+    this.addEventListener("connectionstatechange", () => log(`webrtc ${this.connectionState}`));
+  }
 }
 
-if (key) scan(video, "environment", (code) => submit(code).catch(showError)).catch(showError);
-else status.textContent = "Scan the QR code shown in the desktop app";
+function unpair(message: string) {
+  room?.leave();
+  room = undefined;
+  link = "";
+  send = undefined;
+  status.textContent = message;
+}
+
+function pair(newLink: string) {
+  unpair("Connecting");
+  const [roomId, key] = newLink.split(".");
+  if (!roomId || !key) return unpair("Scan the QR code shown in the desktop app");
+  link = newLink;
+  log("joining");
+
+  const current = joinRoom(
+    {
+      appId: "cat.bernatgene.skbooks.prototype",
+      password: key,
+      // Loading Trystero's saved identity can hang and stall the handshake; we don't need one
+      identity: "none",
+      rtcPolyfill: LoggedConnection,
+    },
+    roomId,
+  );
+  room = current;
+  for (const socket of Object.values(getRelaySockets()))
+    socket.addEventListener("open", () => log("relay open"), { once: true });
+  const fail = (reason: string) => {
+    if (room !== current) return;
+    log(reason);
+    unpair(`${reason}. Scan the QR code shown in the desktop app`);
+  };
+  const timer = setTimeout(() => fail("No connection after 15 s"), 15000);
+
+  const action = current.makeAction<string, boolean>("scan", { kind: "request" });
+  current.onPeerJoin(({ peerId }) => {
+    clearTimeout(timer);
+    log("paired");
+    status.textContent = "Connected";
+    send = (code) => action.request(code, { target: peerId, timeoutMs: 5000 });
+  });
+  current.onPeerLeave(() => fail("Disconnected"));
+  current.onError((e) => room === current && !send && fail(`${e.code}: ${e.message}`));
+}
+
+async function onRead(text: string) {
+  if (text.startsWith(phoneUrl)) {
+    const newLink = text.slice(phoneUrl.length);
+    if (newLink !== link) pair(newLink);
+    return;
+  }
+  if (!send || text === prev) return;
+  prev = text;
+  const current = room;
+  try {
+    await send(text);
+    if (room === current) status.textContent = "Connected";
+    flash.animate({ opacity: [0.8, 0] }, 500);
+  } catch (e) {
+    if (prev === text) prev = "";
+    if (room === current) status.textContent = String(e);
+  }
+}
+
+const firstLink = location.hash.slice(1);
+// A link works once, so a reload must not reuse it
+history.replaceState(null, "", location.pathname);
+
+// Join after the camera starts: Safari hides its LAN address from WebRTC until then
+video.onplaying = () => {
+  video.onplaying = null;
+  log("camera on");
+  pair(firstLink);
+};
+
+log("page loaded");
+scan(video, "environment", ["EAN13", "QRCode"], onRead).catch((e) => (status.textContent = String(e)));

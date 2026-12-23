@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { invoke } from "@tauri-apps/api/core";
-  import { joinRoom } from "trystero";
+  import { joinRoom, type Room } from "trystero";
   import { renderSVG } from "uqr";
-  import { scan } from "#lib/scanner.ts";
+  import { phoneUrl, scan } from "#lib/scanner.ts";
 
   type Scan = { id: number; code: string; source: string; scanned_at: string };
 
@@ -15,9 +15,8 @@
   let phoneStatus = $state("waiting");
   let phoneError = $state("");
 
-  const roomId = crypto.randomUUID();
-  const key = crypto.randomUUID();
-  const qr = renderSVG(`https://bernatgene.github.io/skbooks/#${roomId}.${key}`);
+  let qr = $state("");
+  let room: Room | undefined;
 
   let videoWidth = $state(0);
   let videoHeight = $state(0);
@@ -32,29 +31,52 @@
     }
   }
 
-  onMount(() => {
-    run();
-    scan(video, "user", async (code) => {
-      await run("add_scan", { code, source: "webcam" });
-      if (!error) flash.animate({ opacity: [0.8, 0] }, 500);
-    }).catch((e) => (cameraError = String(e)));
+  // Each room is used for one pairing, so a broken one is never reused
+  function pair(message = "") {
+    room?.leave();
+    const roomId = crypto.randomUUID();
+    const key = crypto.randomUUID();
+    qr = renderSVG(`${phoneUrl}${roomId}.${key}`);
+    phoneStatus = "waiting";
+    phoneError = message;
 
-    const room = joinRoom(
+    const current = joinRoom(
       // Loading Trystero's saved identity can hang and stall the handshake; we don't need one
       { appId: "cat.bernatgene.skbooks.prototype", password: key, identity: "none" },
       roomId,
     );
-    room.onPeerJoin(() => {
+    room = current;
+    const restart = (reason: string) => room === current && pair(reason);
+
+    current.onPeerJoin(() => {
+      qr = "";
       phoneStatus = "connected";
       phoneError = "";
     });
-    room.onPeerLeave(() => (phoneStatus = "disconnected"));
-    room.onError((e) => (phoneError = `${e.code}: ${e.message}`));
-    room.makeAction<string, boolean>("scan", { kind: "request" }).onRequest(async (code) => {
+    current.onPeerLeave(() => restart("phone disconnected"));
+    current.onError((e) => {
+      if (room !== current || phoneStatus === "connected") return;
+      phoneError = `${e.code}: ${e.message}`;
+      // Relays fail when offline, so don't retry in a tight loop
+      setTimeout(() => restart(phoneError), e.code === "relay-failed" ? 5000 : 0);
+    });
+    current.makeAction<string, boolean>("scan", { kind: "request" }).onRequest(async (code) => {
       await invoke("add_scan", { code, source: "phone" });
       run();
       return true;
     });
+  }
+
+  onMount(() => {
+    run();
+    let prev = "";
+    scan(video, "user", ["EAN13"], async (code) => {
+      if (code === prev) return;
+      prev = code;
+      await run("add_scan", { code, source: "webcam" });
+      if (!error) flash.animate({ opacity: [0.8, 0] }, 500);
+    }).catch((e) => (cameraError = String(e)));
+    pair();
   });
 </script>
 
@@ -69,7 +91,11 @@
 <p>Camera: {videoWidth}x{videoHeight}</p>
 <p>{cameraError}</p>
 
-<div class="qr">{@html qr}</div>
+{#if qr}
+  <div class="qr">{@html qr}</div>
+{:else}
+  <button onclick={() => pair()}>New QR</button>
+{/if}
 <p>Phone: {phoneStatus} {phoneError}</p>
 <p>{error}</p>
 
