@@ -12,6 +12,16 @@
         display: block;
         width: 100%;
       }
+      #guide {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        box-sizing: border-box;
+        width: 25%;
+        aspect-ratio: 1.4;
+        border: 2px solid lime;
+      }
       #flash {
         position: absolute;
         inset: 0;
@@ -23,10 +33,10 @@
   <body>
     <div id="preview">
       <video muted playsinline></video>
+      <div id="guide"></div>
       <div id="flash"></div>
     </div>
     <p id="status"></p>
-    <ul id="codes"></ul>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

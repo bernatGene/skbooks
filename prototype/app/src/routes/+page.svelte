@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { invoke } from "@tauri-apps/api/core";
+  import { joinRoom } from "trystero";
+  import { renderSVG } from "uqr";
   import { scan } from "#lib/scanner.ts";
 
   type Scan = { id: number; code: string; source: string; scanned_at: string };
@@ -10,6 +12,13 @@
   let cameraError = $state("");
   let video: HTMLVideoElement;
   let flash: HTMLDivElement;
+  let phoneStatus = $state("waiting");
+  let phoneError = $state("");
+
+  const roomId = crypto.randomUUID();
+  const key = crypto.randomUUID();
+  const qr = renderSVG(`https://bernatgene.github.io/skbooks/#${roomId}.${key}`);
+
   let videoWidth = $state(0);
   let videoHeight = $state(0);
 
@@ -29,6 +38,16 @@
       await run("add_scan", { code, source: "webcam" });
       if (!error) flash.animate({ opacity: [0.8, 0] }, 500);
     }).catch((e) => (cameraError = String(e)));
+
+    const room = joinRoom({ appId: "cat.bernatgene.skbooks.prototype", password: key }, roomId);
+    room.onPeerJoin(() => (phoneStatus = "connected"));
+    room.onPeerLeave(() => (phoneStatus = "disconnected"));
+    room.onError((e) => (phoneError = `${e.code}: ${e.message}`));
+    room.makeAction<string, boolean>("scan", { kind: "request" }).onRequest(async (code) => {
+      await invoke("add_scan", { code, source: "phone" });
+      run();
+      return true;
+    });
   });
 </script>
 
@@ -42,6 +61,9 @@
 
 <p>Camera: {videoWidth}x{videoHeight}</p>
 <p>{cameraError}</p>
+
+<div class="qr">{@html qr}</div>
+<p>Phone: {phoneStatus} {phoneError}</p>
 <p>{error}</p>
 
 <ul>
@@ -63,6 +85,9 @@
     display: block;
     width: 100%;
     transform: scaleX(-1);
+  }
+  .qr {
+    width: 240px;
   }
   .guide {
     position: absolute;
