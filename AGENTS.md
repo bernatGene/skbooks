@@ -1,6 +1,9 @@
 # AGENTS.md
 
-Local book library/scanner project, being rebuilt as an offline-first desktop app.
+Local book library/scanner project, being rebuilt as a local-first desktop app.
+Local-first means the data lives on the user's machine and we deploy or operate nothing
+(no backend, accounts, or sync). It does not mean internet is unavailable: features may
+rely on connectivity and on free third-party services when that is the simpler design.
 Architecture and product details are still being explored. Add pointers to settled
 architecture and development documentation here as they become available.
 
