@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Metadata sources</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; height: 100vh; display: grid; grid-template-columns: 270px minmax(0, 1fr); font: 14px/1.4 system-ui; color: #222; background: #fff; }
+      nav { border-right: 1px solid #ccc; overflow-y: auto; padding: 12px; }
+      main { overflow: auto; padding: 0 16px 24px; }
+      form { display: flex; gap: 6px; margin-bottom: 8px; }
+      input { min-width: 0; flex: 1; padding: 5px; font: inherit; }
+      button, select { font: inherit; }
+      nav button.item { display: block; width: 100%; text-align: left; padding: 7px; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+      nav button.item:hover { background: #eee; }
+      nav button.item.on { background: #dbe8ff; }
+      small { color: #666; }
+      table { border-collapse: separate; border-spacing: 0; }
+      th, td { border: solid #ddd; border-width: 0 1px 1px 0; padding: 6px 8px; vertical-align: top; text-align: left; }
+      thead th { position: sticky; top: 0; background: #f4f4f4; z-index: 1; }
+      th:first-child { position: sticky; left: 0; background: #f4f4f4; z-index: 1; }
+      thead th:first-child { z-index: 2; }
+      .compare td { min-width: 200px; max-width: 280px; }
+      td > div { max-height: 170px; overflow: auto; overflow-wrap: anywhere; white-space: pre-line; }
+      td img { max-height: 150px; max-width: 130px; display: block; }
+      .bad { color: #b00020; }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <form>
+        <input placeholder="ISBN-13 or ISBN-10" aria-label="ISBN" />
+        <button>Look up</button>
+      </form>
+      <button class="item" id="summary">Summary</button>
+      <div id="books"></div>
+    </nav>
+    <main></main>
+    <script type="module">
+      const fields = ["cover", "title", "subtitle", "authors", "contributors", "publisher", "date", "language", "originalLanguage", "originalTitle", "pages", "series", "subjects", "description", "isbns"];
+      const results = {};
+      const picked = {};
+      const { isbns, pretend, sources } = await (await fetch("/books")).json();
+      const main = document.querySelector("main");
+      let view = "summary";
+
+      const el = (tag, props = {}, ...children) => {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...children.filter((c) => c != null));
+        return node;
+      };
+      const to13 = (raw) => {
+        const isbn = raw.replace(/[\s-]/g, "").toUpperCase();
+        const base = isbn.length === 10 ? "978" + isbn.slice(0, 9) : isbn.slice(0, 12);
+        const sum = [...base].reduce((t, d, i) => t + d * (i % 2 ? 3 : 1), 0);
+        return base + ((10 - (sum % 10)) % 10);
+      };
+      const result = (isbn, id) => results[isbn]?.[id];
+      const hasValue = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
+      const wrongIsbn = (isbn, book) => book.isbns?.length && !book.isbns.some((i) => to13(i.split(" ")[0]) === isbn);
+      const titleOf = (isbn) => sources.map((s) => result(isbn, s.id)?.books?.[0]?.title).find(Boolean);
+
+      async function load(isbn, refresh = false) {
+        results[isbn] = {};
+        render();
+        await Promise.all(
+          sources.map(async ({ id }) => {
+            results[isbn][id] = await fetch(`/lookup/${id}/${isbn}${refresh ? "?refresh" : ""}`)
+              .then((r) => r.json())
+              .catch((e) => ({ error: String(e) }));
+            render();
+          }),
+        );
+      }
+
+      function cell(field, value) {
+        if (!hasValue(value)) return el("td");
+        if (field === "cover") return el("td", {}, el("img", { src: value, alt: "Cover" }));
+        return el("td", {}, el("div", {}, Array.isArray(value) ? value.join("\n") : value));
+      }
+
+      function renderBook(isbn) {
+        const state = sources.map((s) => ({ ...s, ...result(isbn, s.id), pending: !result(isbn, s.id) }));
+        const hits = state.filter((s) => s.books?.length);
+        const names = (list) => list.map((s) => s.name).join(", ") || "none";
+        const book = (s) => s.books[picked[isbn + s.id] ?? 0];
+        const head = hits.map((s) =>
+          el("th", {}, s.name, el("br"),
+            el("small", {}, `${s.ms} ms${s.viaIsbn10 ? ", via ISBN-10" : ""} `, el("a", { href: `/raw/${s.raw}`, target: "_blank" }, "raw")),
+            s.books.length > 1 ? el("br") : null,
+            s.books.length > 1
+              ? el("select", { ariaLabel: `${s.name} record`, onchange: (e) => { picked[isbn + s.id] = +e.target.value; render(); } },
+                  ...s.books.map((b, i) => el("option", { value: i, selected: i === (picked[isbn + s.id] ?? 0) }, `${i + 1} of ${s.books.length}: ${b.date ?? "?"}`)))
+              : null,
+            wrongIsbn(isbn, book(s)) ? el("div", { className: "bad" }, "different ISBN") : null));
+        main.replaceChildren(
+          el("h2", {}, titleOf(isbn) ?? "Not found", " ", el("small", {}, isbn), " ", el("button", { onclick: () => load(isbn, true) }, "Fetch again")),
+          el("p", {}, `No record: ${names(state.filter((s) => s.books?.length === 0))}`),
+          ...state.filter((s) => s.error).map((s) => el("p", { className: "bad" }, `${s.name}: ${s.error}`)),
+          state.some((s) => s.pending) ? el("p", {}, `Loading: ${names(state.filter((s) => s.pending))}`) : "",
+          el("table", { className: "compare" },
+            el("thead", {}, el("tr", {}, el("th"), ...head)),
+            el("tbody", {}, ...fields.map((f) => el("tr", {}, el("th", {}, f), ...hits.map((s) => cell(f, book(s)[f])))))),
+        );
+      }
+
+      function renderSummary() {
+        const rows = sources.map((s) => {
+          const done = isbns.map((i) => result(i, s.id)).filter(Boolean);
+          const ok = done.filter((r) => !r.error);
+          const found = ok.filter((r) => r.books.length);
+          const times = ok.map((r) => r.ms).sort((a, b) => a - b);
+          return el("tr", {}, el("th", {}, s.name),
+            el("td", {}, `${found.length}/${ok.length}`),
+            el("td", { className: "bad" }, String(done.length - ok.length || "")),
+            el("td", {}, times.length ? String(times[times.length >> 1]) : ""),
+            ...fields.map((f) => el("td", {}, String(found.filter((r) => hasValue(r.books[0][f])).length || ""))));
+        });
+        main.replaceChildren(
+          el("h2", {}, "Summary"),
+          el("p", {}, "Field columns count the found books whose first record has that field. Times include the ISBN-10 retry."),
+          el("table", {}, el("thead", {}, el("tr", {}, ...["", "found", "errors", "median ms", ...fields].map((f) => el("th", {}, f)))), el("tbody", {}, ...rows)),
+        );
+      }
+
+      function render() {
+        const { scrollLeft, scrollTop } = main;
+        view === "summary" ? renderSummary() : renderBook(view);
+        main.scrollTo(scrollLeft, scrollTop);
+        document.querySelector("#summary").classList.toggle("on", view === "summary");
+        document.querySelector("#books").replaceChildren(
+          ...isbns.map((isbn) =>
+            el("button", { className: `item ${view === isbn ? "on" : ""}`, onclick: () => show(isbn) },
+              titleOf(isbn) ?? "—", el("br"),
+              el("small", {}, `${isbn} · ${sources.filter((s) => result(isbn, s.id)?.books?.length).length} sources${pretend.includes(isbn) ? " · pretend" : ""}`))),
+        );
+      }
+
+      function show(next) {
+        view = next;
+        main.scrollTo(0, 0);
+        render();
+      }
+
+      document.querySelector("#summary").onclick = () => show("summary");
+      document.querySelector("form").onsubmit = (e) => {
+        e.preventDefault();
+        const input = document.querySelector("input");
+        const raw = input.value.replace(/[\s-]/g, "").toUpperCase();
+        const isbn = /^\d{9}[\dX]$|^\d{13}$/.test(raw) && to13(raw);
+        input.setCustomValidity(isbn && (raw.length === 10 || raw === isbn) ? "" : "Not a valid ISBN");
+        if (!input.reportValidity()) return;
+        input.value = "";
+        if (!isbns.includes(isbn)) isbns.unshift(isbn);
+        show(isbn);
+        if (!results[isbn]) load(isbn);
+      };
+      document.querySelector("input").oninput = (e) => e.target.setCustomValidity("");
+
+      render();
+      for (const isbn of [...isbns]) await load(isbn);
+    </script>
+  </body>
+</html>
