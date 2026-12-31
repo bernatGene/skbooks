@@ -1,0 +1,32 @@
+[package]
+name = "skbooks"
+version = "0.1.0"
+description = "Catalogue of a home library"
+license = "MIT"
+edition = "2024"
+publish = false
+
+[lib]
+# Windows needs the lib and bin names to differ: https://github.com/rust-lang/cargo/issues/8519
+name = "skbooks_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+specta = "=2.0.0-rc.25"
+specta-typescript = "=0.0.12"
+tauri = { version = "2", features = [] }
+tauri-plugin-log = "2"
+tauri-plugin-single-instance = "2"
+tauri-specta = { version = "=2.0.0-rc.25", features = ["derive", "typescript"] }
+thiserror = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+panic = "abort"
+strip = true

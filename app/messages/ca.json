@@ -1,0 +1,7 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "language": "Idioma",
+  "isbn": "ISBN",
+  "isbn_check": "Comprova",
+  "error_invalid_isbn": "Aquest ISBN no és vàlid. Revisa els dígits i torna-ho a provar."
+}

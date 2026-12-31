@@ -1,0 +1,58 @@
+mod commands;
+mod error;
+mod isbn;
+
+use tauri::Manager;
+use tauri_plugin_log::{RotationStrategy, TimezoneStrategy};
+use tauri_specta::{Builder, collect_commands};
+
+fn specta_builder() -> Builder<tauri::Wry> {
+    Builder::new().commands(collect_commands![commands::normalize_isbn])
+}
+
+pub fn run() {
+    let mut context = tauri::generate_context!();
+    if cfg!(debug_assertions) {
+        // Keeps development away from the real library and lets both run at once
+        context.config_mut().identifier += ".dev";
+    }
+
+    tauri::Builder::default()
+        // Must be the first plugin
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
+        .plugin(
+            tauri_plugin_log::Builder::new()
+                .level(log::LevelFilter::Info)
+                .max_file_size(1_000_000)
+                .rotation_strategy(RotationStrategy::KeepSome(3))
+                .timezone_strategy(TimezoneStrategy::UseLocal)
+                .build(),
+        )
+        .invoke_handler(specta_builder().invoke_handler())
+        .setup(|app| {
+            log::info!("skbooks {} started", app.package_info().version);
+            Ok(())
+        })
+        .run(context)
+        .expect("error while running skbooks");
+}
+
+#[cfg(test)]
+mod tests {
+    use specta_typescript::Typescript;
+
+    #[test]
+    fn export_bindings() {
+        super::specta_builder()
+            .export(
+                Typescript::default().header("// @ts-nocheck\n"),
+                "../src/lib/bindings.ts",
+            )
+            .unwrap();
+    }
+}
