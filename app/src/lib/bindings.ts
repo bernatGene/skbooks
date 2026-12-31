@@ -17,11 +17,60 @@ export const commands = {
 	orderShelves: (ids: number[]) => typedError<null, AppError>(__TAURI_INVOKE("order_shelves", { ids })),
 	deleteShelf: (id: number) => typedError<null, AppError>(__TAURI_INVOKE("delete_shelf", { id })),
 	moveBooks: (placements: Placement[]) => typedError<Placement[], AppError>(__TAURI_INVOKE("move_books", { placements })),
+	listBooks: () => typedError<BookSummary[], AppError>(__TAURI_INVOKE("list_books")),
+	booksWithIsbn: (isbn: string) => typedError<BookSummary[], AppError>(__TAURI_INVOKE("books_with_isbn", { isbn })),
+	getBook: (id: number) => typedError<Book, AppError>(__TAURI_INVOKE("get_book", { id })),
+	createBook: (fields: BookFields, contributors: ContributorInput[], shelfId: number | null, allowRepeatedIsbn: boolean) => typedError<number, AppError>(__TAURI_INVOKE("create_book", { fields, contributors, shelfId, allowRepeatedIsbn })),
+	updateBook: (id: number, fields: BookFields, contributors: ContributorInput[]) => typedError<null, AppError>(__TAURI_INVOKE("update_book", { id, fields, contributors })),
+	addCopy: (bookId: number) => typedError<null, AppError>(__TAURI_INVOKE("add_copy", { bookId })),
+	deleteBook: (id: number) => typedError<null, AppError>(__TAURI_INVOKE("delete_book", { id })),
+	getPerson: (id: number) => typedError<PersonFields, AppError>(__TAURI_INVOKE("get_person", { id })),
+	updatePerson: (id: number, person: PersonFields) => typedError<null, AppError>(__TAURI_INVOKE("update_person", { id, person })),
 };
 
 /* Types */
 /**  Sent to the frontend as `{ code: "..." }`, which translates the code. Details only go to the log. */
-export type AppError = { code: "invalid_isbn" } | { code: "required" } | { code: "bookcase_has_shelves" } | { code: "not_found" } | { code: "database" };
+export type AppError = { code: "invalid_isbn" } | { code: "isbn_exists" } | { code: "invalid_copies" } | { code: "required" } | { code: "bookcase_has_shelves" } | { code: "not_found" } | { code: "database" };
+
+export type Book = {
+	id: number,
+	fields: BookFields,
+	contributors: Contributor[],
+	shelf_id: number | null,
+	field_sources: { [key in string]: string },
+};
+
+/**  What the user can type about a book. */
+export type BookFields = {
+	isbn13: string | null,
+	issn: string | null,
+	title: string,
+	subtitle: string | null,
+	category: Category | null,
+	publisher: string | null,
+	year: number | null,
+	/**  ISO codes, main one first */
+	languages: string[],
+	original_title: string | null,
+	original_language: string | null,
+	pages: number | null,
+	series: string | null,
+	series_number: string | null,
+	volume: string | null,
+	description: string | null,
+	notes: string | null,
+	copies: number,
+};
+
+export type BookSummary = {
+	id: number,
+	title: string,
+	authors: string[],
+	isbn13: string | null,
+	year: number | null,
+	copies: number,
+	shelf_id: number | null,
+};
 
 export type Bookcase = {
 	id: number,
@@ -29,11 +78,41 @@ export type Bookcase = {
 	shelves: Shelf[],
 };
 
+export type Category = "fiction" | "poetry" | "theatre" | "essay" | "literary_theory" | "reference" | "magazine" | "cookbook" | "children" | "art" | "other";
+
+export type Contributor = {
+	person_id: number,
+	name: string,
+	latin_name: string | null,
+	role: Role,
+	credited_as: string,
+};
+
+/**  Without `person_id`, the person is found by name or created. */
+export type ContributorInput = {
+	person_id: number | null,
+	name: string,
+	role: Role,
+};
+
+export type PersonFields = {
+	kind: PersonKind,
+	name: string,
+	latin_name: string | null,
+	sort_name: string,
+	birth_year: number | null,
+	death_year: number | null,
+};
+
+export type PersonKind = "person" | "organization";
+
 /**  Where a book belongs. No shelf means it is still to be placed. */
 export type Placement = {
 	book_id: number,
 	shelf_id: number | null,
 };
+
+export type Role = "author" | "translator" | "editor" | "illustrator" | "foreword" | "afterword" | "other";
 
 export type Shelf = {
 	id: number,

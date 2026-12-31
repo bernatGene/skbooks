@@ -4,6 +4,8 @@
   "isbn": "ISBN",
   "isbn_check": "Check",
   "error_invalid_isbn": "This is not a valid ISBN. Check the digits and try again.",
+  "error_isbn_exists": "A book with this ISBN is already in the library.",
+  "error_invalid_copies": "There must be at least one copy.",
   "error_required": "This can't be empty.",
   "error_bookcase_has_shelves": "Delete its shelves first.",
   "error_not_found": "This item no longer exists.",
