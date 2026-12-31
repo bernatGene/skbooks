@@ -11,7 +11,7 @@
   "error_database": "The library could not be read or saved. Try again.",
   "bookcases": "Bookcases",
   "bookcase_new": "New bookcase",
-  "shelf_new": "New shelf",
+  "shelf_new": "Add shelf",
   "add": "Add",
   "delete": "Delete",
   "books": "Books",

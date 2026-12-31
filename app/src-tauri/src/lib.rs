@@ -21,7 +21,6 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::order_bookcases,
         commands::delete_bookcase,
         commands::create_shelf,
-        commands::rename_shelf,
         commands::order_shelves,
         commands::delete_shelf,
         commands::move_books,

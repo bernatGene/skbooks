@@ -24,7 +24,7 @@ fn add_person(conn: &Connection, name: &str) -> i64 {
 fn add_shelf(conn: &Connection) -> i64 {
     conn.execute_batch(
         "INSERT INTO bookcase (id, name, position) VALUES (1, 'Despatx 2', 0);
-         INSERT INTO shelf (id, bookcase_id, name, position) VALUES (1, 1, '3', 0);",
+         INSERT INTO shelf (id, bookcase_id, position) VALUES (1, 1, 0);",
     )
     .unwrap();
     1
@@ -166,6 +166,29 @@ fn a_file_keeps_its_data_when_reopened() {
         .map(Result::unwrap)
         .collect();
     assert_eq!(found, titles);
+}
+
+#[test]
+fn numbering_shelves_keeps_books_in_place() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("library.db");
+    let mut conn = Connection::open(&path).unwrap();
+    MIGRATIONS.to_version(&mut conn, 1).unwrap();
+    conn.execute_batch(
+        "INSERT INTO bookcase (id, name, position) VALUES (1, 'A', 0);
+         INSERT INTO shelf (id, bookcase_id, name, position) VALUES (7, 1, 'Dalt', 0);
+         INSERT INTO book (title, shelf_id) VALUES ('Book', 7);",
+    )
+    .unwrap();
+    drop(conn);
+
+    let db = Db::open(&path).unwrap();
+    let shelf: i64 =
+        db.0.lock()
+            .unwrap()
+            .query_row("SELECT shelf_id FROM book", [], |r| r.get(0))
+            .unwrap();
+    assert_eq!(shelf, 7);
 }
 
 #[test]

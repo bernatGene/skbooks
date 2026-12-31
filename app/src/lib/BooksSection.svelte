@@ -104,7 +104,7 @@
             <option value="">{m.not_placed()}</option>
             {#each library.bookcases as bookcase (bookcase.id)}
               {#each bookcase.shelves as shelf (shelf.id)}
-                <option value={shelf.id}>{bookcase.name}, {shelf.name}</option>
+                <option value={shelf.id}>{bookcase.name}, {m.shelf()} {shelf.number}</option>
               {/each}
             {/each}
           </select>

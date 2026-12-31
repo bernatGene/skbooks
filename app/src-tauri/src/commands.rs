@@ -51,15 +51,8 @@ pub async fn delete_bookcase(db: State<'_, Db>, id: i32) -> AppResult<()> {
 
 #[tauri::command]
 #[specta::specta]
-pub async fn create_shelf(db: State<'_, Db>, bookcase_id: i32, name: String) -> AppResult<i32> {
-    db.run(move |conn| shelves::create_shelf(conn, bookcase_id, &name))
-        .await
-}
-
-#[tauri::command]
-#[specta::specta]
-pub async fn rename_shelf(db: State<'_, Db>, id: i32, name: String) -> AppResult<()> {
-    db.run(move |conn| shelves::rename_shelf(conn, id, &name))
+pub async fn create_shelf(db: State<'_, Db>, bookcase_id: i32) -> AppResult<i32> {
+    db.run(move |conn| shelves::create_shelf(conn, bookcase_id))
         .await
 }
 
