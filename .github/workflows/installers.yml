@@ -1,0 +1,50 @@
+name: Installers
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: &paths
+      - app/package.json
+      - app/pnpm-lock.yaml
+      - app/src-tauri/Cargo.*
+      - app/src-tauri/tauri.conf.json
+      - app/src-tauri/icons/**
+      - .github/workflows/installers.yml
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bundle: nsis
+          - os: macos-latest
+            bundle: dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: app/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: app/.node-version
+      - run: pnpm install --frozen-lockfile
+        working-directory: app
+      - id: tauri
+        uses: tauri-apps/tauri-action@v1
+        with:
+          projectPath: app
+          args: --bundles ${{ matrix.bundle }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.bundle }}
+          path: app/src-tauri/target/release/bundle/${{ matrix.bundle }}/skbooks*
+          if-no-files-found: error
