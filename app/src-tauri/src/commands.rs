@@ -1,9 +1,11 @@
 use tauri::State;
 
 use crate::{
+    books::{self, Book, BookFields, BookSummary, ContributorInput},
     db::Db,
     error::AppResult,
     isbn,
+    people::{self, PersonFields},
     shelves::{self, Bookcase, Placement},
 };
 
@@ -80,4 +82,71 @@ pub async fn move_books(
 ) -> AppResult<Vec<Placement>> {
     db.run(move |conn| shelves::move_books(conn, &placements))
         .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn list_books(db: State<'_, Db>) -> AppResult<Vec<BookSummary>> {
+    db.run(books::list).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn books_with_isbn(db: State<'_, Db>, isbn: String) -> AppResult<Vec<BookSummary>> {
+    db.run(move |conn| books::with_isbn(conn, &isbn)).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn get_book(db: State<'_, Db>, id: i32) -> AppResult<Book> {
+    db.run(move |conn| books::get(conn, id)).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn create_book(
+    db: State<'_, Db>,
+    fields: BookFields,
+    contributors: Vec<ContributorInput>,
+    shelf_id: Option<i32>,
+    allow_repeated_isbn: bool,
+) -> AppResult<i32> {
+    db.run(move |conn| books::create(conn, &fields, &contributors, shelf_id, allow_repeated_isbn))
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn update_book(
+    db: State<'_, Db>,
+    id: i32,
+    fields: BookFields,
+    contributors: Vec<ContributorInput>,
+) -> AppResult<()> {
+    db.run(move |conn| books::update(conn, id, &fields, &contributors))
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn add_copy(db: State<'_, Db>, book_id: i32) -> AppResult<()> {
+    db.run(move |conn| books::add_copy(conn, book_id)).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn delete_book(db: State<'_, Db>, id: i32) -> AppResult<()> {
+    db.run(move |conn| books::delete(conn, id)).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn get_person(db: State<'_, Db>, id: i32) -> AppResult<PersonFields> {
+    db.run(move |conn| people::get(conn, id)).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn update_person(db: State<'_, Db>, id: i32, person: PersonFields) -> AppResult<()> {
+    db.run(move |conn| people::update(conn, id, &person)).await
 }

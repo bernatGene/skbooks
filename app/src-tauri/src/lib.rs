@@ -1,7 +1,9 @@
+mod books;
 mod commands;
 mod db;
 mod error;
 mod isbn;
+mod people;
 mod shelves;
 mod text;
 
@@ -22,6 +24,15 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::order_shelves,
         commands::delete_shelf,
         commands::move_books,
+        commands::list_books,
+        commands::books_with_isbn,
+        commands::get_book,
+        commands::create_book,
+        commands::update_book,
+        commands::add_copy,
+        commands::delete_book,
+        commands::get_person,
+        commands::update_person,
     ])
 }
 

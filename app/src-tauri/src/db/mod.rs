@@ -1,3 +1,4 @@
+mod columns;
 #[cfg(test)]
 mod tests;
 
@@ -8,6 +9,8 @@ use std::{
 
 use rusqlite::Connection;
 use rusqlite_migration::{M, Migrations};
+
+pub use columns::{Json, Name};
 
 use crate::error::{AppError, AppResult};
 

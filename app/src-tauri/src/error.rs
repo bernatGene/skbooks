@@ -7,6 +7,10 @@ use specta::Type;
 pub enum AppError {
     #[error("not a valid ISBN")]
     InvalidIsbn,
+    #[error("another book has this ISBN")]
+    IsbnExists,
+    #[error("a book needs at least one copy")]
+    InvalidCopies,
     #[error("a required text is empty")]
     Required,
     #[error("the bookcase still has shelves")]
