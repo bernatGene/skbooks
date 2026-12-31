@@ -21,7 +21,7 @@ pub struct Bookcase {
 #[derive(Debug, PartialEq, Serialize, Type)]
 pub struct Shelf {
     pub id: i32,
-    pub name: String,
+    pub number: i32,
     pub book_count: i32,
 }
 
@@ -45,7 +45,8 @@ pub fn list(conn: &Connection) -> AppResult<Vec<Bookcase>> {
         .collect::<rusqlite::Result<Vec<_>>>()?;
 
     let mut shelves = conn.prepare(
-        "SELECT id, name, (SELECT count(*) FROM book WHERE shelf_id = shelf.id)
+        "SELECT id, row_number() OVER (ORDER BY position, id),
+             (SELECT count(*) FROM book WHERE shelf_id = shelf.id)
          FROM shelf WHERE bookcase_id = ?1 ORDER BY position, id",
     )?;
     for bookcase in &mut bookcases {
@@ -53,7 +54,7 @@ pub fn list(conn: &Connection) -> AppResult<Vec<Bookcase>> {
             .query_map([bookcase.id], |row| {
                 Ok(Shelf {
                     id: row.get(0)?,
-                    name: row.get(1)?,
+                    number: row.get(1)?,
                     book_count: row.get(2)?,
                 })
             })?
@@ -98,20 +99,14 @@ pub fn delete_bookcase(conn: &Connection, id: i32) -> AppResult<()> {
     expect_one(conn.execute("DELETE FROM bookcase WHERE id = ?1", [id])?)
 }
 
-pub fn create_shelf(conn: &Connection, bookcase_id: i32, name: &str) -> AppResult<i32> {
+/// Added after the last shelf of the bookcase.
+pub fn create_shelf(conn: &Connection, bookcase_id: i32) -> AppResult<i32> {
     Ok(conn.query_row(
-        "INSERT INTO shelf (bookcase_id, name, position)
-         SELECT id, ?2, (SELECT coalesce(max(position) + 1, 0) FROM shelf WHERE bookcase_id = ?1)
+        "INSERT INTO shelf (bookcase_id, position)
+         SELECT id, (SELECT coalesce(max(position) + 1, 0) FROM shelf WHERE bookcase_id = ?1)
          FROM bookcase WHERE id = ?1 RETURNING id",
-        params![bookcase_id, required(name)?],
+        [bookcase_id],
         |row| row.get(0),
-    )?)
-}
-
-pub fn rename_shelf(conn: &Connection, id: i32, name: &str) -> AppResult<()> {
-    expect_one(conn.execute(
-        "UPDATE shelf SET name = ?2 WHERE id = ?1",
-        params![id, required(name)?],
     )?)
 }
 

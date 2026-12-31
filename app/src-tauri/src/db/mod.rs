@@ -14,7 +14,10 @@ pub use columns::{Json, Name};
 
 use crate::error::{AppError, AppResult};
 
-const STEPS: &[M] = &[M::up(include_str!("001_initial.sql"))];
+const STEPS: &[M] = &[
+    M::up(include_str!("001_initial.sql")),
+    M::up(include_str!("002_numbered_shelves.sql")),
+];
 const MIGRATIONS: Migrations = Migrations::from_slice(STEPS);
 
 pub struct Db(Arc<Mutex<Connection>>);

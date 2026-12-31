@@ -9,13 +9,6 @@
     event.preventDefault();
     if (await change(commands.createBookcase(bookcaseName))) bookcaseName = "";
   }
-
-  async function addShelf(event: SubmitEvent, bookcaseId: number) {
-    event.preventDefault();
-    const form = event.currentTarget as HTMLFormElement;
-    const name = String(new FormData(form).get("name"));
-    if (await change(commands.createShelf(bookcaseId, name))) form.reset();
-  }
 </script>
 
 <section>
@@ -28,15 +21,13 @@
     <ul>
       {#each bookcase.shelves as shelf (shelf.id)}
         <li>
-          {shelf.name} ({shelf.book_count})
+          {m.shelf()}
+          {shelf.number} ({shelf.book_count})
           <button onclick={() => change(commands.deleteShelf(shelf.id))}>{m.delete()}</button>
         </li>
       {/each}
     </ul>
-    <form onsubmit={(event) => addShelf(event, bookcase.id)}>
-      <input name="name" aria-label={m.shelf_new()} placeholder={m.shelf_new()} />
-      <button>{m.add()}</button>
-    </form>
+    <button onclick={() => change(commands.createShelf(bookcase.id))}>{m.shelf_new()}</button>
   {/each}
   <form onsubmit={addBookcase}>
     <input bind:value={bookcaseName} aria-label={m.bookcase_new()} placeholder={m.bookcase_new()} />

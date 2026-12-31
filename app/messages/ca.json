@@ -11,7 +11,7 @@
   "error_database": "No s'ha pogut llegir o desar la biblioteca. Torna-ho a provar.",
   "bookcases": "Llibreries",
   "bookcase_new": "Llibreria nova",
-  "shelf_new": "Prestatge nou",
+  "shelf_new": "Afegeix un prestatge",
   "add": "Afegeix",
   "delete": "Elimina",
   "books": "Llibres",

@@ -12,8 +12,7 @@ export const commands = {
 	renameBookcase: (id: number, name: string) => typedError<null, AppError>(__TAURI_INVOKE("rename_bookcase", { id, name })),
 	orderBookcases: (ids: number[]) => typedError<null, AppError>(__TAURI_INVOKE("order_bookcases", { ids })),
 	deleteBookcase: (id: number) => typedError<null, AppError>(__TAURI_INVOKE("delete_bookcase", { id })),
-	createShelf: (bookcaseId: number, name: string) => typedError<number, AppError>(__TAURI_INVOKE("create_shelf", { bookcaseId, name })),
-	renameShelf: (id: number, name: string) => typedError<null, AppError>(__TAURI_INVOKE("rename_shelf", { id, name })),
+	createShelf: (bookcaseId: number) => typedError<number, AppError>(__TAURI_INVOKE("create_shelf", { bookcaseId })),
 	orderShelves: (ids: number[]) => typedError<null, AppError>(__TAURI_INVOKE("order_shelves", { ids })),
 	deleteShelf: (id: number) => typedError<null, AppError>(__TAURI_INVOKE("delete_shelf", { id })),
 	moveBooks: (placements: Placement[]) => typedError<Placement[], AppError>(__TAURI_INVOKE("move_books", { placements })),
@@ -120,7 +119,7 @@ export type Role = "author" | "translator" | "editor" | "illustrator" | "forewor
 
 export type Shelf = {
 	id: number,
-	name: string,
+	number: number,
 	book_count: number,
 };
 
