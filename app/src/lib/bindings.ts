@@ -10,8 +10,8 @@ export const commands = {
 };
 
 /* Types */
-/**  Sent to the frontend as `{ code: "..." }`, which translates the code. */
-export type AppError = { code: "invalid_isbn" };
+/**  Sent to the frontend as `{ code: "..." }`, which translates the code. Details only go to the log. */
+export type AppError = { code: "invalid_isbn" } | { code: "not_found" } | { code: "database" };
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {

@@ -3,5 +3,7 @@
   "language": "Language",
   "isbn": "ISBN",
   "isbn_check": "Check",
-  "error_invalid_isbn": "This is not a valid ISBN. Check the digits and try again."
+  "error_invalid_isbn": "This is not a valid ISBN. Check the digits and try again.",
+  "error_not_found": "This item no longer exists.",
+  "error_database": "The library could not be read or saved. Try again."
 }
