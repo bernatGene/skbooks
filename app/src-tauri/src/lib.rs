@@ -35,7 +35,13 @@ pub fn run() {
         )
         .invoke_handler(specta_builder().invoke_handler())
         .setup(|app| {
-            log::info!("skbooks {} started", app.package_info().version);
+            let data_dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&data_dir)?;
+            log::info!(
+                "skbooks {} started, data in {}",
+                app.package_info().version,
+                data_dir.display()
+            );
             Ok(())
         })
         .run(context)
