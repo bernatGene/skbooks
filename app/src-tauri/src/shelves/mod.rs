@@ -21,7 +21,6 @@ pub struct Bookcase {
 #[derive(Debug, PartialEq, Serialize, Type)]
 pub struct Shelf {
     pub id: i32,
-    /// Place in the bookcase, from 1. Follows the order, so it changes when shelves do.
     pub number: i32,
     pub book_count: i32,
 }

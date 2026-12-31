@@ -119,7 +119,6 @@ export type Role = "author" | "translator" | "editor" | "illustrator" | "forewor
 
 export type Shelf = {
 	id: number,
-	/**  Place in the bookcase, from 1. Follows the order, so it changes when shelves do. */
 	number: number,
 	book_count: number,
 };
