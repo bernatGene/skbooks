@@ -1,0 +1,7 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "language": "Language",
+  "isbn": "ISBN",
+  "isbn_check": "Check",
+  "error_invalid_isbn": "This is not a valid ISBN. Check the digits and try again."
+}

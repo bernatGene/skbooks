@@ -1,0 +1,405 @@
+[
+ {
+  "isbn": "9783826078934",
+  "title": "Duineser Elegien",
+  "category": "poetry",
+  "language": "ger"
+ },
+ {
+  "isbn": "9783518242520",
+  "title": "Mohn und Gedächtnis",
+  "category": "poetry",
+  "language": "ger"
+ },
+ {
+  "isbn": "9783123526329",
+  "title": "Faust",
+  "category": "theatre",
+  "language": "ger"
+ },
+ {
+  "isbn": "9788806232924",
+  "title": "Mutter Courage und ihre Kinder",
+  "category": "theatre",
+  "language": "ger"
+ },
+ {
+  "isbn": "9783518293041",
+  "title": "Minima Moralia",
+  "category": "essay",
+  "language": "ger"
+ },
+ {
+  "isbn": "9783772087271",
+  "title": "Mimesis",
+  "category": "literary theory",
+  "language": "ger"
+ },
+ {
+  "isbn": "9783411040315",
+  "title": "Duden - das Stilwörterbuch",
+  "category": "reference",
+  "language": "ger"
+ },
+ {
+  "isbn": "9788429713008",
+  "title": "La Pell de brau",
+  "category": "poetry",
+  "language": "cat"
+ },
+ {
+  "isbn": "9780451527585",
+  "title": "Leaves of grass",
+  "category": "poetry",
+  "language": "eng"
+ },
+ {
+  "isbn": "9783038820352",
+  "title": "Emil und die Detektive",
+  "category": "children",
+  "language": "ger"
+ },
+ {
+  "isbn": "9788423915064",
+  "title": "Poeta en Nueva York",
+  "category": "poetry",
+  "language": "spa"
+ },
+ {
+  "isbn": "9788429769975",
+  "title": "Estimada Marta",
+  "category": "poetry",
+  "language": "cat"
+ },
+ {
+  "isbn": "9788475022468",
+  "title": "Llengua abolida",
+  "category": "poetry",
+  "language": "cat"
+ },
+ {
+  "isbn": "9780871407177",
+  "title": "The waste land",
+  "category": "poetry",
+  "language": "eng"
+ },
+ {
+  "isbn": "9788401425226",
+  "title": "Veinte poemas de amor y una canción desesperada",
+  "category": "poetry",
+  "language": "spa"
+ },
+ {
+  "isbn": "9788429748499",
+  "title": "Terra baixa",
+  "category": "theatre",
+  "language": "cat"
+ },
+ {
+  "isbn": "9780486272788",
+  "title": "Hamlet",
+  "category": "theatre",
+  "language": "eng"
+ },
+ {
+  "isbn": "9788484375241",
+  "title": "El Cafè de la Marina",
+  "category": "theatre",
+  "language": "cat"
+ },
+ {
+  "isbn": "9788429749205",
+  "title": "Nosaltres, els valencians",
+  "category": "essay",
+  "language": "cat"
+ },
+ {
+  "isbn": "9780571058082",
+  "title": "Waiting for Godot",
+  "category": "theatre",
+  "language": "eng"
+ },
+ {
+  "isbn": "9788411495615",
+  "title": "La casa de Bernarda Alba",
+  "category": "theatre",
+  "language": "spa"
+ },
+ {
+  "isbn": "9788435001205",
+  "title": "Diccionari general de la llengua catalana",
+  "category": "reference",
+  "language": "cat"
+ },
+ {
+  "isbn": "9780141184609",
+  "title": "A Room of one's own",
+  "category": "essay",
+  "language": "eng"
+ },
+ {
+  "isbn": "9788441218437",
+  "title": "Diccionari de la llengua catalana",
+  "category": "reference",
+  "language": "cat"
+ },
+ {
+  "isbn": "9780099387312",
+  "title": "Against interpretation",
+  "category": "essay",
+  "language": "eng"
+ },
+ {
+  "isbn": "9788485403868",
+  "title": "Llibre de la cuina catalana",
+  "category": "cookbook",
+  "language": "cat"
+ },
+ {
+  "isbn": "9788466339766",
+  "title": "Luces de bohemia",
+  "category": "theatre",
+  "language": "spa"
+ },
+ {
+  "isbn": "9780631132592",
+  "title": "Literary theory",
+  "category": "literary theory",
+  "language": "eng"
+ },
+ {
+  "isbn": "9788424623449",
+  "title": "El Zoo d'en Pitus",
+  "category": "children",
+  "language": "cat"
+ },
+ {
+  "isbn": "9789616115162",
+  "title": "Poezije",
+  "category": "poetry",
+  "language": "slv"
+ },
+ {
+  "isbn": "9780198604389",
+  "title": "The concise Oxford dictionary.",
+  "category": "reference",
+  "language": "eng"
+ },
+ {
+  "isbn": "9788423920075",
+  "title": "La rebelión de las masas",
+  "category": "essay",
+  "language": "spa"
+ },
+ {
+  "isbn": "9780099408390",
+  "title": "Where the wild things are",
+  "category": "children",
+  "language": "eng"
+ },
+ {
+  "isbn": "9788422673606",
+  "title": "El arco y la lira",
+  "category": "literary theory",
+  "language": "spa"
+ },
+ {
+  "isbn": "9780714847030",
+  "title": "The Story of art",
+  "category": "art",
+  "language": "eng"
+ },
+ {
+  "isbn": "9780670752737",
+  "title": "Ways of seeing",
+  "category": "art",
+  "language": "eng"
+ },
+ {
+  "isbn": "9788424913441",
+  "title": "Diccionario de uso del español",
+  "category": "reference",
+  "language": "spa"
+ },
+ {
+  "isbn": "9788491048824",
+  "title": "1080 recetas de cocina",
+  "category": "cookbook",
+  "language": "spa"
+ },
+ {
+  "isbn": "9789612313944",
+  "title": "Integrali '26",
+  "category": "poetry",
+  "language": "slv"
+ },
+ {
+  "isbn": "9789612010669",
+  "title": "Hlapci",
+  "category": "theatre",
+  "language": "slv"
+ },
+ {
+  "isbn": "9788634127607",
+  "title": "Literarna teorija",
+  "category": "literary theory",
+  "language": "slv"
+ },
+ {
+  "isbn": "9789610505624",
+  "title": "Slovar slovenskega knjižnega jezika 16. stoletja. A-D",
+  "category": "reference",
+  "language": "slv"
+ },
+ {
+  "isbn": "9789619504000",
+  "title": "Slovenska kuharica",
+  "category": "cookbook",
+  "language": "slv"
+ },
+ {
+  "isbn": "9789610110378",
+  "title": "Martin Krpan",
+  "category": "children",
+  "language": "slv"
+ },
+ {
+  "isbn": "9788611013138",
+  "title": "Muca Copatarica",
+  "category": "children",
+  "language": "slv"
+ },
+ {
+  "isbn": "9788409212958",
+  "title": "Elegies de Duino",
+  "category": "poetry",
+  "language": "cat",
+  "translation": true
+ },
+ {
+  "isbn": "9783150085257",
+  "title": "Bernarda Albas Haus",
+  "category": "theatre",
+  "language": "ger",
+  "translation": true
+ },
+ {
+  "isbn": "9783518124659",
+  "title": "Warten auf Godot",
+  "category": "theatre",
+  "language": "ger",
+  "translation": true
+ },
+ {
+  "isbn": "9780224617253",
+  "title": "Twenty love poems and a song of despair",
+  "category": "poetry",
+  "language": "eng",
+  "translation": true
+ },
+ {
+  "isbn": "9788437503431",
+  "title": "Una introducción a la teoría literaria",
+  "category": "literary theory",
+  "language": "spa",
+  "translation": true
+ },
+ {
+  "isbn": "9783518467060",
+  "title": "Auf der Plaça del Diamant",
+  "category": "fiction",
+  "language": "ger",
+  "translation": true
+ },
+ {
+  "isbn": "9788495156068",
+  "title": "Hamlet",
+  "category": "theatre",
+  "language": "cat",
+  "translation": true
+ },
+ {
+  "isbn": "9783730612637",
+  "title": "Ein Zimmer für sich allein",
+  "category": "essay",
+  "language": "ger",
+  "translation": true
+ },
+ {
+  "isbn": "9788437507866",
+  "title": "Mímesis",
+  "category": "literary theory",
+  "language": "spa",
+  "translation": true
+ },
+ {
+  "isbn": "9788477390817",
+  "title": "Tot esperant Godot",
+  "category": "theatre",
+  "language": "cat",
+  "translation": true
+ },
+ {
+  "isbn": "9788446052043",
+  "title": "Minima moralia",
+  "category": "essay",
+  "language": "spa",
+  "translation": true
+ },
+ {
+  "isbn": "9788415835301",
+  "title": "Fulles d'herba",
+  "category": "poetry",
+  "language": "cat",
+  "translation": true
+ },
+ {
+  "isbn": "9788425316401",
+  "title": "Una Cambra pròpia",
+  "category": "essay",
+  "language": "cat",
+  "translation": true
+ },
+ {
+  "isbn": "9788428901598",
+  "title": "Emilio y los detectives",
+  "category": "children",
+  "language": "spa",
+  "translation": true
+ },
+ {
+  "isbn": "9781640140981",
+  "title": "Duino elegies",
+  "category": "poetry",
+  "language": "eng",
+  "translation": true
+ },
+ {
+  "isbn": "9780800877316",
+  "title": "The time of the doves",
+  "category": "fiction",
+  "language": "eng",
+  "translation": true
+ },
+ {
+  "isbn": "9788425228926",
+  "title": "Modos de ver",
+  "category": "art",
+  "language": "spa",
+  "translation": true
+ },
+ {
+  "isbn": "9789612300906",
+  "title": "Faust",
+  "category": "theatre",
+  "language": "slv",
+  "translation": true
+ },
+ {
+  "isbn": "9788611164434",
+  "title": "Emil in detektivi",
+  "category": "children",
+  "language": "slv",
+  "translation": true
+ }
+]

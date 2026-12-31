@@ -1,0 +1,7 @@
+.svelte-kit
+build
+pnpm-lock.yaml
+project.inlang
+src/lib/bindings.ts
+src/lib/paraglide
+src-tauri
