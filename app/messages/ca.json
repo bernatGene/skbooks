@@ -4,6 +4,8 @@
   "isbn": "ISBN",
   "isbn_check": "Comprova",
   "error_invalid_isbn": "Aquest ISBN no és vàlid. Revisa els dígits i torna-ho a provar.",
+  "error_required": "Aquest camp no pot estar buit.",
+  "error_bookcase_has_shelves": "Primer elimina els seus prestatges.",
   "error_not_found": "Aquest element ja no existeix.",
   "error_database": "No s'ha pogut llegir o desar la biblioteca. Torna-ho a provar."
 }
