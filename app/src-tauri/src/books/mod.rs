@@ -30,6 +30,8 @@ pub struct Book {
     pub fields: BookFields,
     pub contributors: Vec<Contributor>,
     pub shelf_id: Option<i32>,
+    /// File name inside the covers folder
+    pub cover: Option<String>,
     pub field_sources: FieldSources,
 }
 
@@ -42,6 +44,7 @@ pub struct BookSummary {
     pub year: Option<i32>,
     pub copies: i32,
     pub shelf_id: Option<i32>,
+    pub cover: Option<String>,
 }
 
 pub fn get(conn: &Connection, id: i32) -> AppResult<Book> {
@@ -53,6 +56,7 @@ pub fn get(conn: &Connection, id: i32) -> AppResult<Book> {
                 fields: BookFields::from_row(row)?,
                 contributors,
                 shelf_id: row.get("shelf_id")?,
+                cover: row.get("cover")?,
                 field_sources: row.get::<_, Json<_>>("field_sources")?.0,
             })
         })?,
@@ -132,8 +136,13 @@ pub fn add_copy(conn: &Connection, id: i32) -> AppResult<()> {
     )?)
 }
 
-pub fn delete(conn: &Connection, id: i32) -> AppResult<()> {
-    expect_one(conn.execute("DELETE FROM book WHERE id = ?1", [id])?)
+/// Returns the name of its cover file, to be removed once the deletion is saved.
+pub fn delete(conn: &Connection, id: i32) -> AppResult<Option<String>> {
+    Ok(conn.query_row(
+        "DELETE FROM book WHERE id = ?1 RETURNING cover",
+        [id],
+        |row| row.get(0),
+    )?)
 }
 
 fn mark_manual(conn: &Connection, id: i32, fields: Vec<String>) -> AppResult<()> {
@@ -156,7 +165,7 @@ fn summaries(
 ) -> AppResult<Vec<BookSummary>> {
     Ok(conn
         .prepare(&format!(
-            "SELECT id, title, isbn13, year, copies, shelf_id,
+            "SELECT id, title, isbn13, year, copies, shelf_id, cover,
                  (SELECT json_group_array(name ORDER BY contribution.position)
                   FROM contribution JOIN person ON person.id = person_id
                   WHERE book_id = book.id AND role = 'author') AS authors
@@ -171,6 +180,7 @@ fn summaries(
                 year: row.get("year")?,
                 copies: row.get("copies")?,
                 shelf_id: row.get("shelf_id")?,
+                cover: row.get("cover")?,
             })
         })?
         .collect::<rusqlite::Result<_>>()?)

@@ -1,5 +1,6 @@
 mod books;
 mod commands;
+mod covers;
 mod db;
 mod error;
 mod isbn;
@@ -30,6 +31,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::create_book,
         commands::update_book,
         commands::add_copy,
+        commands::set_cover,
         commands::delete_book,
         commands::get_person,
         commands::update_person,
@@ -64,6 +66,7 @@ pub fn run() {
             let data_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
             app.manage(db::Db::open(&data_dir.join("library.db"))?);
+            app.manage(covers::Covers::open(data_dir.join("covers"))?);
             log::info!(
                 "skbooks {} started, data in {}",
                 app.package_info().version,
