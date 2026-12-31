@@ -1,4 +1,6 @@
 mod commands;
+#[allow(dead_code)] // Used from step 4
+mod db;
 mod error;
 mod isbn;
 
@@ -37,6 +39,7 @@ pub fn run() {
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
+            app.manage(db::Db::open(&data_dir.join("library.db"))?);
             log::info!(
                 "skbooks {} started, data in {}",
                 app.package_info().version,

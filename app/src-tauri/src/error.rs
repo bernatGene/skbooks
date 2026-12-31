@@ -1,12 +1,25 @@
 use serde::Serialize;
 use specta::Type;
 
-/// Sent to the frontend as `{ code: "..." }`, which translates the code.
+/// Sent to the frontend as `{ code: "..." }`, which translates the code. Details only go to the log.
 #[derive(Debug, PartialEq, thiserror::Error, Serialize, Type)]
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum AppError {
     #[error("not a valid ISBN")]
     InvalidIsbn,
+    #[error("the record does not exist")]
+    NotFound,
+    #[error("database error: {0}")]
+    Database(#[serde(skip)] rusqlite::Error),
 }
 
 pub type AppResult<T> = Result<T, AppError>;
+
+impl From<rusqlite::Error> for AppError {
+    fn from(error: rusqlite::Error) -> Self {
+        match error {
+            rusqlite::Error::QueryReturnedNoRows => Self::NotFound,
+            error => Self::Database(error),
+        }
+    }
+}
