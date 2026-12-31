@@ -23,6 +23,7 @@ export const commands = {
 	createBook: (fields: BookFields, contributors: ContributorInput[], shelfId: number | null, allowRepeatedIsbn: boolean) => typedError<number, AppError>(__TAURI_INVOKE("create_book", { fields, contributors, shelfId, allowRepeatedIsbn })),
 	updateBook: (id: number, fields: BookFields, contributors: ContributorInput[]) => typedError<null, AppError>(__TAURI_INVOKE("update_book", { id, fields, contributors })),
 	addCopy: (bookId: number) => typedError<null, AppError>(__TAURI_INVOKE("add_copy", { bookId })),
+	setCover: (bookId: number, image: number[]) => typedError<null, AppError>(__TAURI_INVOKE("set_cover", { bookId, image })),
 	deleteBook: (id: number) => typedError<null, AppError>(__TAURI_INVOKE("delete_book", { id })),
 	getPerson: (id: number) => typedError<PersonFields, AppError>(__TAURI_INVOKE("get_person", { id })),
 	updatePerson: (id: number, person: PersonFields) => typedError<null, AppError>(__TAURI_INVOKE("update_person", { id, person })),
@@ -30,13 +31,15 @@ export const commands = {
 
 /* Types */
 /**  Sent to the frontend as `{ code: "..." }`, which translates the code. Details only go to the log. */
-export type AppError = { code: "invalid_isbn" } | { code: "isbn_exists" } | { code: "invalid_copies" } | { code: "required" } | { code: "bookcase_has_shelves" } | { code: "not_found" } | { code: "database" };
+export type AppError = { code: "invalid_isbn" } | { code: "isbn_exists" } | { code: "invalid_copies" } | { code: "invalid_image" } | { code: "required" } | { code: "bookcase_has_shelves" } | { code: "not_found" } | { code: "database" } | { code: "file" };
 
 export type Book = {
 	id: number,
 	fields: BookFields,
 	contributors: Contributor[],
 	shelf_id: number | null,
+	/**  File name inside the covers folder */
+	cover: string | null,
 	field_sources: { [key in string]: string },
 };
 
@@ -70,6 +73,7 @@ export type BookSummary = {
 	year: number | null,
 	copies: number,
 	shelf_id: number | null,
+	cover: string | null,
 };
 
 export type Bookcase = {

@@ -2,6 +2,7 @@ use tauri::State;
 
 use crate::{
     books::{self, Book, BookFields, BookSummary, ContributorInput},
+    covers::Covers,
     db::Db,
     error::AppResult,
     isbn,
@@ -135,8 +136,21 @@ pub async fn add_copy(db: State<'_, Db>, book_id: i32) -> AppResult<()> {
 
 #[tauri::command]
 #[specta::specta]
-pub async fn delete_book(db: State<'_, Db>, id: i32) -> AppResult<()> {
-    db.run(move |conn| books::delete(conn, id)).await
+pub async fn delete_book(db: State<'_, Db>, covers: State<'_, Covers>, id: i32) -> AppResult<()> {
+    let cover = db.run(move |conn| books::delete(conn, id)).await?;
+    cover.iter().for_each(|name| covers.remove(name));
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn set_cover(
+    db: State<'_, Db>,
+    covers: State<'_, Covers>,
+    book_id: i32,
+    image: Vec<u8>,
+) -> AppResult<()> {
+    covers.set(&db, book_id, image).await
 }
 
 #[tauri::command]

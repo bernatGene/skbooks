@@ -1,31 +1,16 @@
 <script lang="ts">
-  import { commands } from "#lib/bindings.ts";
-  import { errorMessage } from "#lib/errors.ts";
+  import BooksSection from "#lib/BooksSection.svelte";
+  import { library, load } from "#lib/library.svelte.ts";
   import { m } from "#lib/paraglide/messages.js";
   import { getLocale, locales, setLocale } from "#lib/paraglide/runtime.js";
+  import ShelvesSection from "#lib/ShelvesSection.svelte";
+  import { onMount } from "svelte";
 
-  let text = $state("");
-  let isbn = $state("");
-  let error = $state("");
-
-  async function check(event: SubmitEvent) {
-    event.preventDefault();
-    const result = await commands.normalizeIsbn(text);
-    isbn = result.status === "ok" ? result.data : "";
-    error = result.status === "error" ? errorMessage(result.error) : "";
-  }
+  onMount(load);
 </script>
 
+<!-- Only for trying the commands. The real screens are designed in step 7. -->
 <main>
-  <h1>skbooks</h1>
-
-  <form onsubmit={check}>
-    <label>{m.isbn()} <input bind:value={text} /></label>
-    <button>{m.isbn_check()}</button>
-  </form>
-  <output>{isbn}</output>
-  {#if error}<p role="alert">{error}</p>{/if}
-
   <label>
     {m.language()}
     <select value={getLocale()} onchange={(e) => setLocale(e.currentTarget.value as "en" | "ca")}>
@@ -36,11 +21,14 @@
       {/each}
     </select>
   </label>
+  {#if library.error}<p role="alert">{library.error}</p>{/if}
+  <ShelvesSection />
+  <BooksSection />
 </main>
 
 <style>
   main {
     font-family: system-ui, sans-serif;
-    padding: 2rem;
+    padding: 1rem 2rem;
   }
 </style>
