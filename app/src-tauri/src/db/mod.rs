@@ -9,7 +9,7 @@ use std::{
 use rusqlite::Connection;
 use rusqlite_migration::{M, Migrations};
 
-use crate::error::AppResult;
+use crate::error::{AppError, AppResult};
 
 const STEPS: &[M] = &[M::up(include_str!("001_initial.sql"))];
 const MIGRATIONS: Migrations = Migrations::from_slice(STEPS);
@@ -41,6 +41,11 @@ impl Db {
 
         result.inspect_err(|error| log::warn!("{error}"))
     }
+}
+
+/// Turns an update that matched no row into `NotFound`.
+pub fn expect_one(changed_rows: usize) -> AppResult<()> {
+    (changed_rows == 1).then_some(()).ok_or(AppError::NotFound)
 }
 
 fn prepare(mut conn: Connection) -> rusqlite_migration::Result<Connection> {

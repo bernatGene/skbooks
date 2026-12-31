@@ -1,15 +1,28 @@
 mod commands;
-#[allow(dead_code)] // Used from step 4
 mod db;
 mod error;
 mod isbn;
+mod shelves;
+mod text;
 
 use tauri::Manager;
 use tauri_plugin_log::{RotationStrategy, TimezoneStrategy};
 use tauri_specta::{Builder, collect_commands};
 
 fn specta_builder() -> Builder<tauri::Wry> {
-    Builder::new().commands(collect_commands![commands::normalize_isbn])
+    Builder::new().commands(collect_commands![
+        commands::normalize_isbn,
+        commands::list_bookcases,
+        commands::create_bookcase,
+        commands::rename_bookcase,
+        commands::order_bookcases,
+        commands::delete_bookcase,
+        commands::create_shelf,
+        commands::rename_shelf,
+        commands::order_shelves,
+        commands::delete_shelf,
+        commands::move_books,
+    ])
 }
 
 pub fn run() {

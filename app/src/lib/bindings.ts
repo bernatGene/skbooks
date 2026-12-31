@@ -7,11 +7,39 @@ import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 /** Commands */
 export const commands = {
 	normalizeIsbn: (text: string) => typedError<string, AppError>(__TAURI_INVOKE("normalize_isbn", { text })),
+	listBookcases: () => typedError<Bookcase[], AppError>(__TAURI_INVOKE("list_bookcases")),
+	createBookcase: (name: string) => typedError<number, AppError>(__TAURI_INVOKE("create_bookcase", { name })),
+	renameBookcase: (id: number, name: string) => typedError<null, AppError>(__TAURI_INVOKE("rename_bookcase", { id, name })),
+	orderBookcases: (ids: number[]) => typedError<null, AppError>(__TAURI_INVOKE("order_bookcases", { ids })),
+	deleteBookcase: (id: number) => typedError<null, AppError>(__TAURI_INVOKE("delete_bookcase", { id })),
+	createShelf: (bookcaseId: number, name: string) => typedError<number, AppError>(__TAURI_INVOKE("create_shelf", { bookcaseId, name })),
+	renameShelf: (id: number, name: string) => typedError<null, AppError>(__TAURI_INVOKE("rename_shelf", { id, name })),
+	orderShelves: (ids: number[]) => typedError<null, AppError>(__TAURI_INVOKE("order_shelves", { ids })),
+	deleteShelf: (id: number) => typedError<null, AppError>(__TAURI_INVOKE("delete_shelf", { id })),
+	moveBooks: (placements: Placement[]) => typedError<Placement[], AppError>(__TAURI_INVOKE("move_books", { placements })),
 };
 
 /* Types */
 /**  Sent to the frontend as `{ code: "..." }`, which translates the code. Details only go to the log. */
-export type AppError = { code: "invalid_isbn" } | { code: "not_found" } | { code: "database" };
+export type AppError = { code: "invalid_isbn" } | { code: "required" } | { code: "bookcase_has_shelves" } | { code: "not_found" } | { code: "database" };
+
+export type Bookcase = {
+	id: number,
+	name: string,
+	shelves: Shelf[],
+};
+
+/**  Where a book belongs. No shelf means it is still to be placed. */
+export type Placement = {
+	book_id: number,
+	shelf_id: number | null,
+};
+
+export type Shelf = {
+	id: number,
+	name: string,
+	book_count: number,
+};
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {
